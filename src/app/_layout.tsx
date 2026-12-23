@@ -1,18 +1,20 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import "@/i18n";
+import { Stack } from "expo-router";
+import { useEffect } from "react";
+import { bootstrap } from "@/core/di/container";
+import { IdentityProvider } from "@/features/identity";
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+// Racine de composition : construite une seule fois, partagée par toute l'application.
+const container = bootstrap();
 
-SplashScreen.preventAutoHideAsync();
+export default function RootLayout() {
+  useEffect(() => {
+    void container.identity.session.restore();
+  }, []);
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <IdentityProvider value={container.identity}>
+      <Stack screenOptions={{ headerShown: false }} />
+    </IdentityProvider>
   );
 }
