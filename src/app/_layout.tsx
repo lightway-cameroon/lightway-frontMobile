@@ -3,6 +3,7 @@ import { Stack } from "expo-router";
 import { useEffect } from "react";
 import { bootstrap } from "@/core/di/container";
 import { IdentityProvider } from "@/features/identity";
+import { NavigationProvider } from "@/features/navigation";
 
 // Racine de composition : construite une seule fois, partagée par toute l'application.
 const container = bootstrap();
@@ -14,7 +15,9 @@ export default function RootLayout() {
 
   return (
     <IdentityProvider value={container.identity}>
-      <Stack screenOptions={{ headerShown: false }} />
+      <NavigationProvider value={container.navigation}>
+        <Stack screenOptions={{ headerShown: false }} />
+      </NavigationProvider>
     </IdentityProvider>
   );
 }

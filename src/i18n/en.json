@@ -95,5 +95,14 @@
       "label": "Share score with a company",
       "description": "Allow your employer to see your driving score."
     }
+  },
+  "navigation": {
+    "simulatedBadge": "Simulated data",
+    "provenance": {
+      "ADMIN": "Admin",
+      "OSM": "OpenStreetMap",
+      "DEFAULT": "Default",
+      "UNKNOWN": "Unknown"
+    }
   }
 }

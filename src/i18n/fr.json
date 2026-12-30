@@ -95,5 +95,14 @@
       "label": "Partage du score avec une entreprise",
       "description": "Autoriser votre employeur à consulter votre score de conduite."
     }
+  },
+  "navigation": {
+    "simulatedBadge": "Données simulées",
+    "provenance": {
+      "ADMIN": "Admin",
+      "OSM": "OpenStreetMap",
+      "DEFAULT": "Par défaut",
+      "UNKNOWN": "Inconnue"
+    }
   }
 }

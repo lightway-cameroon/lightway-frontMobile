@@ -6,9 +6,12 @@ import { createGraphQLAuthGateway } from "@/features/identity/infrastructure/api
 import { createGraphQLConsentRepository } from "@/features/identity/infrastructure/api/graphql-consent-repository";
 import { createGraphQLProfileRepository } from "@/features/identity/infrastructure/api/graphql-profile-repository";
 import { secureSessionStore } from "@/features/identity/infrastructure/storage/secure-session-store";
+import { createNavigationModule, NavigationModule } from "@/features/navigation";
+import { createSimulatedMapSceneSource } from "@/features/navigation/infrastructure/simulated/simulated-map-scene-source";
 
 export interface AppContainer {
   readonly identity: IdentityModule;
+  readonly navigation: NavigationModule;
 }
 
 let container: AppContainer | null = null;
@@ -42,6 +45,9 @@ export function bootstrap(): AppContainer {
     consentTextVersion: config.consentTextVersion,
   });
 
-  container = { identity };
+  // Carte de l'accueil : données simulées pour l'instant, le service navigation ensuite.
+  const navigation = createNavigationModule({ mapScenes: createSimulatedMapSceneSource() });
+
+  container = { identity, navigation };
   return container;
 }
