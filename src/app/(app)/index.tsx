@@ -1,42 +1,40 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router, Stack } from "expo-router";
+import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { OsmMap, ProvenanceLegend, useHomeMapScene } from "@/features/navigation";
-import { Notice } from "@/shared/ui/Screen";
+import { NavigationMap, useNavigation, useNavigationModule, viewFromState } from "@/features/navigation";
 import { spacing, useTheme } from "@/shared/ui/theme";
 
-/** Accueil : carte OpenStreetMap plein écran (données simulées pour l'instant). */
+/** Accueil : carte plein écran, recherche de destination, accès aux paramètres. Envoie les trajets en attente. */
 export default function HomeScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const map = useHomeMapScene();
+  const { state, actions } = useNavigation();
+  const { sync } = useNavigationModule();
+  const view = useMemo(() => viewFromState(state), [state]);
+
+  useEffect(() => {
+    void actions.locate();
+    void sync.syncPending();
+  }, [actions, sync]);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
+      <NavigationMap view={view} />
 
-      {map.status === "ready" ? <OsmMap scene={map.scene} /> : null}
-
-      {map.status === "loading" ? (
-        <View style={styles.center}>
-          <ActivityIndicator size="large" color={theme.primary} />
-        </View>
-      ) : null}
-
-      {map.status === "error" ? (
-        <View style={styles.center}>
-          <Notice>{t(`errors.${map.code}`)}</Notice>
-        </View>
-      ) : null}
-
-      {map.status === "ready" && map.scene.isSimulated ? (
-        <View style={[styles.badge, { top: insets.top + spacing.sm, backgroundColor: theme.surface }]}>
-          <Text style={[styles.badgeText, { color: theme.text }]}>{t("navigation.simulatedBadge")}</Text>
-        </View>
-      ) : null}
+      <Pressable
+        accessibilityRole="search"
+        accessibilityLabel={t("navigation.searchPlaceholder")}
+        onPress={() => router.push("/search")}
+        style={[styles.search, { top: insets.top + spacing.sm, backgroundColor: theme.surface }]}
+      >
+        <Ionicons name="search" size={20} color={theme.mutedText} />
+        <Text style={[styles.searchText, { color: theme.mutedText }]}>{t("navigation.searchPlaceholder")}</Text>
+      </Pressable>
 
       <Pressable
         accessibilityRole="button"
@@ -46,37 +44,24 @@ export default function HomeScreen() {
       >
         <Ionicons name="settings-outline" size={22} color={theme.primary} />
       </Pressable>
-
-      {map.status === "ready" ? (
-        <View style={[styles.legend, { bottom: insets.bottom + spacing.md }]}>
-          <ProvenanceLegend />
-        </View>
-      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1, overflow: "hidden" },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: spacing.lg },
-  settings: {
-    position: "absolute",
-    right: spacing.md,
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: "center",
-    justifyContent: "center",
-    zIndex: 2,
-  },
-  badge: {
+  search: {
     position: "absolute",
     left: spacing.md,
-    borderRadius: 999,
+    right: spacing.md + 56,
+    height: 48,
+    borderRadius: 14,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
     zIndex: 2,
   },
-  badgeText: { fontSize: 12, fontWeight: "700" },
-  legend: { position: "absolute", left: spacing.md, zIndex: 2 },
+  searchText: { fontSize: 15, flex: 1 },
+  settings: { position: "absolute", right: spacing.md, width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", zIndex: 2 },
 });

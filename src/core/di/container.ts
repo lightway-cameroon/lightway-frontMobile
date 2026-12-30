@@ -7,7 +7,13 @@ import { createGraphQLConsentRepository } from "@/features/identity/infrastructu
 import { createGraphQLProfileRepository } from "@/features/identity/infrastructure/api/graphql-profile-repository";
 import { secureSessionStore } from "@/features/identity/infrastructure/storage/secure-session-store";
 import { createNavigationModule, NavigationModule } from "@/features/navigation";
-import { createSimulatedMapSceneSource } from "@/features/navigation/infrastructure/simulated/simulated-map-scene-source";
+import { createExpoPositionSource } from "@/features/navigation/infrastructure/device/expo-position-source";
+import { createSimulatedPlaceCatalog } from "@/features/navigation/infrastructure/simulated/simulated-place-catalog";
+import { createSimulatedRoadNetworkSource } from "@/features/navigation/infrastructure/simulated/simulated-road-network-source";
+import { createSimulatedTripsApi } from "@/features/navigation/infrastructure/simulated/simulated-trips-api";
+import { createLazyTripStore } from "@/features/navigation/infrastructure/lazy-trip-store";
+import { createSqliteTripStore } from "@/features/navigation/infrastructure/sqlite/sqlite-trip-store";
+import { buildSimulatedRoadNetwork, SIMULATED_CENTER } from "@/features/navigation/infrastructure/simulated/simulated-network-data";
 
 export interface AppContainer {
   readonly identity: IdentityModule;
@@ -45,8 +51,16 @@ export function bootstrap(): AppContainer {
     consentTextVersion: config.consentTextVersion,
   });
 
-  // Carte de l'accueil : données simulées pour l'instant, le service navigation ensuite.
-  const navigation = createNavigationModule({ mapScenes: createSimulatedMapSceneSource() });
+  // Navigation : lieux, réseau et service de trajets simulés ; position réelle ; stockage SQLite.
+  const network = buildSimulatedRoadNetwork();
+  const navigation = createNavigationModule({
+    places: createSimulatedPlaceCatalog(),
+    network: createSimulatedRoadNetworkSource(),
+    positions: createExpoPositionSource(),
+    fallbackOrigin: SIMULATED_CENTER,
+    store: createLazyTripStore(createSqliteTripStore),
+    api: createSimulatedTripsApi(network),
+  });
 
   container = { identity, navigation };
   return container;

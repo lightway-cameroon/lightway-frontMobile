@@ -21,7 +21,9 @@
     "ACCOUNT_LOCKED": "Compte temporairement verrouillé après plusieurs échecs. Réessayez plus tard.",
     "ACCOUNT_SUSPENDED": "Ce compte est suspendu. Contactez l'administrateur.",
     "RATE_LIMITED": "Trop de tentatives. Patientez avant de réessayer.",
-    "SERVICE_UNAVAILABLE": "Service momentanément indisponible. Réessayez dans un instant."
+    "SERVICE_UNAVAILABLE": "Service momentanément indisponible. Réessayez dans un instant.",
+    "NO_ROUTE": "Aucun itinéraire trouvé vers ce lieu.",
+    "LOCATION_UNAVAILABLE": "Position indisponible. Autorisez la localisation ou simulez le trajet."
   },
   "auth": {
     "login": {
@@ -72,7 +74,9 @@
     "consents": "Consentements",
     "logoutTitle": "Se déconnecter ?",
     "logoutMessage": "Voulez-vous vraiment vous déconnecter de votre compte ?",
-    "logoutConfirm": "Oui, me déconnecter"
+    "logoutConfirm": "Oui, me déconnecter",
+    "trips": "Mes trajets",
+    "destinations": "Mes destinations"
   },
   "profile": {
     "title": "Profil",
@@ -97,12 +101,69 @@
     }
   },
   "navigation": {
-    "simulatedBadge": "Données simulées",
-    "provenance": {
-      "ADMIN": "Admin",
-      "OSM": "OpenStreetMap",
-      "DEFAULT": "Par défaut",
-      "UNKNOWN": "Inconnue"
+    "searchPlaceholder": "Où allez-vous ?",
+    "searchTitle": "Destination",
+    "searchHint": "Saisissez au moins 3 lettres",
+    "noResult": "Aucun lieu trouvé",
+    "start": "Démarrer la navigation",
+    "simulate": "Simuler le trajet",
+    "cancel": "Annuler",
+    "stop": "Arrêter",
+    "finish": "Terminer",
+    "arrived": "Vous êtes arrivé à destination",
+    "offRoute": "Hors itinéraire",
+    "guidanceTitle": "Navigation",
+    "originFallback": "Position indisponible : départ simulé au centre de Yaoundé",
+    "simulatedBadge": "Conduite simulée",
+    "step": {
+      "DEPART": "Dirigez-vous vers {{road}}",
+      "LEFT": "Tournez à gauche sur {{road}}",
+      "RIGHT": "Tournez à droite sur {{road}}",
+      "ARRIVE": "Vous arrivez à {{road}}"
+    },
+    "accuracy": "Précision ±{{value}} m",
+    "recenter": "Recentrer la carte",
+    "limit": "Limite",
+    "progress": "{{percent}} % parcouru",
+    "points": "{{count}} points enregistrés",
+    "overLimit": "Excès de vitesse",
+    "cancelTrip": "Annuler le trajet",
+    "cancelTripTitle": "Annuler le trajet ?",
+    "cancelTripMessage": "Le trajet sera supprimé du téléphone. Rien ne sera envoyé.",
+    "cancelTripConfirm": "Oui, annuler le trajet"
+  },
+  "trips": {
+    "title": "Mes trajets",
+    "empty": "Aucun trajet enregistré.",
+    "average": "Score moyen : {{score}}",
+    "status": {
+      "toSend": "À envoyer",
+      "sending": "En attente d'envoi",
+      "inProgress": "En cours",
+      "cancelled": "Annulé",
+      "incomplete": "Incomplet",
+      "notEvaluable": "Non évaluable",
+      "synced": "Synchronisé"
     }
+  },
+  "trip": {
+    "points": "{{count}} points",
+    "score": "Score : {{score}}",
+    "excesses": "Excès de vitesse : {{count}}",
+    "notSynced": "Ce trajet n'est pas encore envoyé : il reste sur le téléphone.",
+    "downloadFacts": "Télécharger les faits",
+    "factsDownloaded": "Faits téléchargés.",
+    "delete": "Supprimer le trajet",
+    "deleteTitle": "Supprimer le trajet ?",
+    "deleteMessage": "Le trajet sera retiré du téléphone. Son score reste disponible sur le serveur.",
+    "deleteMessageUnsynced": "Ce trajet n'a pas encore été envoyé : il sera définitivement perdu.",
+    "deleteConfirm": "Oui, supprimer"
+  },
+  "destinations": {
+    "title": "Mes destinations",
+    "empty": "Aucune destination enregistrée.",
+    "save": "Enregistrer la destination",
+    "saved": "Destination enregistrée.",
+    "delete": "Supprimer"
   }
 }

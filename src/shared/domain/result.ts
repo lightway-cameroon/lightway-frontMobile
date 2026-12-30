@@ -13,6 +13,8 @@ export type AppErrorCode =
   | "ACCOUNT_SUSPENDED"
   | "RATE_LIMITED"
   | "SERVICE_UNAVAILABLE"
+  | "NO_ROUTE"
+  | "LOCATION_UNAVAILABLE"
   | "UNKNOWN";
 
 export interface AppError {

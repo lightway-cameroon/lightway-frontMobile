@@ -21,7 +21,9 @@
     "ACCOUNT_LOCKED": "Account temporarily locked after several failed attempts. Try again later.",
     "ACCOUNT_SUSPENDED": "This account is suspended. Contact the administrator.",
     "RATE_LIMITED": "Too many attempts. Please wait before trying again.",
-    "SERVICE_UNAVAILABLE": "Service temporarily unavailable. Please try again shortly."
+    "SERVICE_UNAVAILABLE": "Service temporarily unavailable. Please try again shortly.",
+    "NO_ROUTE": "No route found to this place.",
+    "LOCATION_UNAVAILABLE": "Location unavailable. Allow location access or simulate the trip."
   },
   "auth": {
     "login": {
@@ -72,7 +74,9 @@
     "consents": "Consents",
     "logoutTitle": "Sign out?",
     "logoutMessage": "Are you sure you want to sign out of your account?",
-    "logoutConfirm": "Yes, sign me out"
+    "logoutConfirm": "Yes, sign me out",
+    "trips": "My trips",
+    "destinations": "My destinations"
   },
   "profile": {
     "title": "Profile",
@@ -97,12 +101,69 @@
     }
   },
   "navigation": {
-    "simulatedBadge": "Simulated data",
-    "provenance": {
-      "ADMIN": "Admin",
-      "OSM": "OpenStreetMap",
-      "DEFAULT": "Default",
-      "UNKNOWN": "Unknown"
+    "searchPlaceholder": "Where to?",
+    "searchTitle": "Destination",
+    "searchHint": "Enter at least 3 letters",
+    "noResult": "No place found",
+    "start": "Start navigation",
+    "simulate": "Simulate the trip",
+    "cancel": "Cancel",
+    "stop": "Stop",
+    "finish": "Finish",
+    "arrived": "You have arrived",
+    "offRoute": "Off route",
+    "guidanceTitle": "Navigation",
+    "originFallback": "Location unavailable: starting from central Yaoundé",
+    "simulatedBadge": "Simulated drive",
+    "step": {
+      "DEPART": "Head towards {{road}}",
+      "LEFT": "Turn left onto {{road}}",
+      "RIGHT": "Turn right onto {{road}}",
+      "ARRIVE": "You arrive at {{road}}"
+    },
+    "accuracy": "Accuracy ±{{value}} m",
+    "recenter": "Recenter map",
+    "limit": "Limit",
+    "progress": "{{percent}}% done",
+    "points": "{{count}} points recorded",
+    "overLimit": "Speeding",
+    "cancelTrip": "Cancel trip",
+    "cancelTripTitle": "Cancel the trip?",
+    "cancelTripMessage": "The trip will be deleted from the phone. Nothing will be sent.",
+    "cancelTripConfirm": "Yes, cancel the trip"
+  },
+  "trips": {
+    "title": "My trips",
+    "empty": "No trip recorded.",
+    "average": "Average score: {{score}}",
+    "status": {
+      "toSend": "To send",
+      "sending": "Waiting to send",
+      "inProgress": "In progress",
+      "cancelled": "Cancelled",
+      "incomplete": "Incomplete",
+      "notEvaluable": "Not evaluable",
+      "synced": "Synced"
     }
+  },
+  "trip": {
+    "points": "{{count}} points",
+    "score": "Score: {{score}}",
+    "excesses": "Speeding: {{count}}",
+    "notSynced": "This trip has not been sent yet: it stays on the phone.",
+    "downloadFacts": "Download facts",
+    "factsDownloaded": "Facts downloaded.",
+    "delete": "Delete trip",
+    "deleteTitle": "Delete the trip?",
+    "deleteMessage": "The trip will be removed from the phone. Its score stays available on the server.",
+    "deleteMessageUnsynced": "This trip has not been sent yet: it will be lost for good.",
+    "deleteConfirm": "Yes, delete"
+  },
+  "destinations": {
+    "title": "My destinations",
+    "empty": "No saved destination.",
+    "save": "Save destination",
+    "saved": "Destination saved.",
+    "delete": "Delete"
   }
 }
