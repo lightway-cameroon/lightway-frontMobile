@@ -13,3 +13,6 @@ export type { NavigationProgress } from "./domain/entities/navigation-progress";
 export type { StoredTrip, TripPoint, TripFact, TripStatus, Evaluation } from "./domain/entities/trip";
 export type { SavedDestination } from "./domain/entities/saved-destination";
 export type { NavigationModule } from "./application/navigation-module";
+export { BottomSheet } from "./presentation/ui/BottomSheet";
+export { ManeuverCard, maneuverIcon } from "./presentation/ui/ManeuverCard";
+export { NAV } from "./presentation/ui/navigation-style";

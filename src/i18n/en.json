@@ -130,7 +130,8 @@
     "cancelTrip": "Cancel trip",
     "cancelTripTitle": "Cancel the trip?",
     "cancelTripMessage": "The trip will be deleted from the phone. Nothing will be sent.",
-    "cancelTripConfirm": "Yes, cancel the trip"
+    "cancelTripConfirm": "Yes, cancel the trip",
+    "eta": "Arrival"
   },
   "trips": {
     "title": "My trips",

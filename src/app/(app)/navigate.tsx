@@ -3,17 +3,24 @@ import { Redirect, Stack, router } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { describeStep, formatDistance, formatDuration, NavigationMap, useNavigation, viewFromState } from "@/features/navigation";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { BottomSheet, describeStep, formatDistance, formatDuration, ManeuverCard, NAV, NavigationMap, useNavigation, viewFromState } from "@/features/navigation";
 import { EXCESS_MARGIN_KMH } from "@/features/navigation/domain/services/trip-analysis";
 import { OFF_ROUTE_THRESHOLD_M } from "@/features/navigation/domain/services/navigation-progress";
-import { BigButton } from "@/shared/ui/BigButton";
 import { ConfirmDialog } from "@/shared/ui/ConfirmDialog";
-import { spacing, useTheme } from "@/shared/ui/theme";
+import { spacing } from "@/shared/ui/theme";
 
-/** Guidage : carte qui suit le conducteur, manœuvre suivante, vitesse, limite et enregistrement. */
+const SHEET_COLLAPSED = 200;
+const SHEET_EXPANDED = 400;
+
+/** Heure d'arrivée estimée, à partir du temps restant. */
+const arrivalTime = (remainingS: number) =>
+  new Date(Date.now() + remainingS * 1000).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+
+/** Guidage : carte, bandeau de manœuvre, feuille inférieure avec vitesse, limite et arrivée. */
 export default function NavigateScreen() {
   const { t } = useTranslation();
-  const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const { state, actions } = useNavigation();
   const [recenterKey, setRecenterKey] = useState(0);
   const [confirmCancel, setConfirmCancel] = useState(false);
@@ -39,70 +46,81 @@ export default function NavigateScreen() {
   }
 
   return (
-    <View style={[styles.root, { backgroundColor: theme.background }]}>
-      <Stack.Screen options={{ title: t("navigation.guidanceTitle") }} />
+    <View style={styles.root}>
+      <Stack.Screen options={{ headerShown: false }} />
       <NavigationMap view={view} />
 
-      <View style={styles.topLeft}>
-        {mode === "simulated" ? (
-          <View style={[styles.badge, { backgroundColor: theme.surface }]}>
-            <Text style={[styles.badgeText, { color: theme.text }]}>{t("navigation.simulatedBadge")}</Text>
-          </View>
-        ) : null}
-        <View style={[styles.badge, { backgroundColor: theme.surface }]}>
-          <Text style={[styles.badgeText, { color: theme.text }]}>
-            {t("navigation.accuracy", { value: fix.accuracyM !== null ? Math.round(fix.accuracyM) : "–" })}
-          </Text>
-        </View>
+      <View style={[styles.banner, { top: insets.top + spacing.sm }]}>
+        <ManeuverCard
+          kind={next?.kind ?? "ARRIVE"}
+          distance={progress.arrived ? null : progress.distanceToNextM !== null ? formatDistance(progress.distanceToNextM) : null}
+          instruction={progress.arrived ? t("navigation.arrived") : next ? describeStep(next, t) : ""}
+          arrived={progress.arrived}
+        />
       </View>
 
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t("navigation.recenter")}
         onPress={() => setRecenterKey((k) => k + 1)}
-        style={[styles.recenter, { backgroundColor: theme.surface }]}
+        style={[styles.recenter, { top: insets.top + 120 }]}
       >
-        <Ionicons name="locate" size={22} color={theme.primary} />
+        <Ionicons name="locate" size={22} color={NAV.action} />
       </Pressable>
 
-      <View style={[styles.banner, { backgroundColor: theme.primary }]}>
-        <Ionicons name={progress.arrived ? "flag" : "navigate"} size={34} color={theme.onPrimary} />
-        <View style={styles.bannerText}>
-          {progress.arrived ? (
-            <Text style={[styles.instruction, { color: theme.onPrimary }]}>{t("navigation.arrived")}</Text>
-          ) : next ? (
-            <>
-              <Text style={[styles.distance, { color: theme.onPrimary }]}>
-                {progress.distanceToNextM !== null ? formatDistance(progress.distanceToNextM) : ""}
-              </Text>
-              <Text style={[styles.instruction, { color: theme.onPrimary }]}>{describeStep(next, t)}</Text>
-            </>
-          ) : null}
-        </View>
-      </View>
+      <BottomSheet collapsedHeight={SHEET_COLLAPSED} expandedHeight={SHEET_EXPANDED}>
+        {(expanded) => (
+          <View style={styles.sheetContent}>
+            <View style={styles.speedRow}>
+              <View>
+                <Text style={[styles.speed, { color: overLimit ? NAV.danger : NAV.text }]}>{Math.round(speedKmh)}</Text>
+                <Text style={styles.unit}>km/h</Text>
+              </View>
+              <View style={styles.limitSign}>
+                <Text style={styles.limitText}>{limitKmh !== null ? limitKmh : "–"}</Text>
+              </View>
+              <View style={styles.etaBox}>
+                <Text style={styles.eta}>{progress.arrived ? "" : arrivalTime(progress.remainingS)}</Text>
+                <Text style={styles.meta}>
+                  {formatDuration(progress.remainingS)} · {formatDistance(progress.remainingM)}
+                </Text>
+              </View>
+            </View>
 
-      <View style={[styles.footer, { backgroundColor: theme.surface }]}>
-        <View style={styles.speedRow}>
-          <View style={styles.speedBox}>
-            <Text style={[styles.speed, { color: overLimit ? theme.danger : theme.text }]}>{Math.round(speedKmh)}</Text>
-            <Text style={[styles.unit, { color: theme.mutedText }]}>km/h</Text>
+            <View style={styles.track}>
+              <View style={[styles.fill, { width: `${percent}%` }]} />
+            </View>
+
+            {overLimit || offRoute ? (
+              <View style={styles.chips}>
+                {overLimit ? <Text style={[styles.chip, { backgroundColor: "#FCE8E6", color: NAV.danger }]}>{t("navigation.overLimit")}</Text> : null}
+                {offRoute ? <Text style={[styles.chip, { backgroundColor: "#FEF7E0", color: "#B06000" }]}>{t("navigation.offRoute")}</Text> : null}
+              </View>
+            ) : null}
+
+            <View style={styles.actions}>
+              <Pressable accessibilityRole="button" onPress={finish} style={[styles.primary]}>
+                <Ionicons name={progress.arrived ? "checkmark" : "stop"} size={18} color="#FFFFFF" />
+                <Text style={styles.primaryText}>{progress.arrived ? t("navigation.finish") : t("navigation.stop")}</Text>
+              </Pressable>
+              {!progress.arrived ? (
+                <Pressable accessibilityRole="button" accessibilityLabel={t("navigation.cancelTrip")} onPress={() => setConfirmCancel(true)} style={styles.round}>
+                  <Ionicons name="trash-outline" size={20} color={NAV.danger} />
+                </Pressable>
+              ) : null}
+            </View>
+
+            {expanded ? (
+              <View style={styles.details}>
+                <Text style={styles.detailLine}>{t("navigation.accuracy", { value: fix.accuracyM !== null ? Math.round(fix.accuracyM) : "–" })}</Text>
+                <Text style={styles.detailLine}>{t("navigation.points", { count: pointCount })}</Text>
+                <Text style={styles.detailLine}>{route.destination.name}</Text>
+                {mode === "simulated" ? <Text style={styles.detailLine}>{t("navigation.simulatedBadge")}</Text> : null}
+              </View>
+            ) : null}
           </View>
-          <View style={styles.speedBox}>
-            <Text style={[styles.limit, { color: theme.text }]}>{limitKmh !== null ? limitKmh : "–"}</Text>
-            <Text style={[styles.unit, { color: theme.mutedText }]}>{t("navigation.limit")}</Text>
-          </View>
-        </View>
-        <Text style={[styles.summary, { color: theme.text }]}>
-          {t("navigation.progress", { percent })} · {formatDistance(progress.remainingM)} · {formatDuration(progress.remainingS)}
-        </Text>
-        <Text style={[styles.meta, { color: theme.mutedText }]}>{t("navigation.points", { count: pointCount })}</Text>
-        {overLimit ? <Text style={[styles.warning, { color: theme.danger }]}>{t("navigation.overLimit")}</Text> : null}
-        {offRoute ? <Text style={[styles.warning, { color: theme.danger }]}>{t("navigation.offRoute")}</Text> : null}
-        <BigButton label={progress.arrived ? t("navigation.finish") : t("navigation.stop")} onPress={finish} />
-        {!progress.arrived ? (
-          <BigButton variant="secondary" label={t("navigation.cancelTrip")} onPress={() => setConfirmCancel(true)} />
-        ) : null}
-      </View>
+        )}
+      </BottomSheet>
 
       <ConfirmDialog
         visible={confirmCancel}
@@ -118,22 +136,65 @@ export default function NavigateScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
-  topLeft: { position: "absolute", top: spacing.md, left: spacing.md, gap: spacing.xs, zIndex: 2 },
-  badge: { borderRadius: 999, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, alignSelf: "flex-start" },
-  badgeText: { fontSize: 12, fontWeight: "700" },
-  recenter: { position: "absolute", right: spacing.md, bottom: 300, width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", zIndex: 2 },
-  banner: { flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.lg },
-  bannerText: { flex: 1, gap: spacing.xs },
-  distance: { fontSize: 26, fontWeight: "800" },
-  instruction: { fontSize: 18, fontWeight: "700" },
-  footer: { padding: spacing.lg, gap: spacing.sm, borderTopLeftRadius: 18, borderTopRightRadius: 18 },
-  speedRow: { flexDirection: "row", gap: spacing.lg },
-  speedBox: { alignItems: "center" },
-  speed: { fontSize: 40, fontWeight: "800" },
-  limit: { fontSize: 28, fontWeight: "800" },
-  unit: { fontSize: 12 },
-  summary: { fontSize: 15, fontWeight: "700" },
-  meta: { fontSize: 12 },
-  warning: { fontSize: 14, fontWeight: "700" },
+  root: { flex: 1, backgroundColor: "#F1F3F4" },
+  banner: { position: "absolute", left: 12, right: 12, zIndex: 3 },
+  recenter: {
+    position: "absolute",
+    right: 12,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: NAV.sheet,
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 2,
+    shadowColor: "#000",
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+    elevation: 6,
+  },
+  sheetContent: { flex: 1, gap: 12, paddingTop: 8 },
+  speedRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  speed: { fontSize: 44, fontWeight: "800", lineHeight: 48 },
+  unit: { fontSize: 12, color: NAV.muted, fontWeight: "600" },
+  limitSign: {
+    width: 58,
+    height: 58,
+    borderRadius: 29,
+    borderWidth: 5,
+    borderColor: NAV.limitRing,
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  limitText: { fontSize: 20, fontWeight: "800", color: NAV.text },
+  etaBox: { alignItems: "flex-end" },
+  eta: { fontSize: 22, fontWeight: "800", color: NAV.success },
+  meta: { fontSize: 13, color: NAV.muted, fontWeight: "600" },
+  track: { height: 5, borderRadius: 3, backgroundColor: NAV.divider, overflow: "hidden" },
+  fill: { height: 5, backgroundColor: NAV.route, borderRadius: 3 },
+  chips: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
+  chip: { fontSize: 13, fontWeight: "700", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, overflow: "hidden" },
+  actions: { flexDirection: "row", alignItems: "center", gap: 10 },
+  primary: {
+    flex: 1,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: NAV.action,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  primaryText: { color: "#FFFFFF", fontSize: 16, fontWeight: "700" },
+  round: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: "#FCE8E6",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  details: { gap: 6, paddingTop: 6, borderTopWidth: 1, borderTopColor: NAV.divider },
+  detailLine: { fontSize: 14, color: NAV.muted },
 });

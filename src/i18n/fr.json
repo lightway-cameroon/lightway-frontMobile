@@ -130,7 +130,8 @@
     "cancelTrip": "Annuler le trajet",
     "cancelTripTitle": "Annuler le trajet ?",
     "cancelTripMessage": "Le trajet sera supprimé du téléphone. Rien ne sera envoyé.",
-    "cancelTripConfirm": "Oui, annuler le trajet"
+    "cancelTripConfirm": "Oui, annuler le trajet",
+    "eta": "Arrivée"
   },
   "trips": {
     "title": "Mes trajets",

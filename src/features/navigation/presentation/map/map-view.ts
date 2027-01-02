@@ -18,6 +18,8 @@ export interface MapView {
   readonly position: GeoPoint | null;
   /** Cap du conducteur en degrés, pour orienter la flèche (ou null). */
   readonly heading: number | null;
+  /** Précision GPS en mètres, dessinée en cercle autour de la position (ou null). */
+  readonly accuracyM: number | null;
   /** Itinéraire prévu, affiché en pointillé. */
   readonly route: readonly GeoPoint[] | null;
   /** Partie déjà parcourue (guidage) ou trace complète (détail d'un trajet). */
@@ -40,6 +42,7 @@ const EMPTY: MapView = {
   zoom: 15,
   position: null,
   heading: null,
+  accuracyM: null,
   route: null,
   traveled: null,
   destination: null,
@@ -77,6 +80,7 @@ export function viewFromState(state: NavigationState, recenterKey = 0): MapView 
         zoom: 17,
         position: state.fix.point,
         heading: state.fix.headingDeg,
+        accuracyM: state.fix.accuracyM,
         route: points,
         traveled: done,
         destination: state.route.destination.position,
