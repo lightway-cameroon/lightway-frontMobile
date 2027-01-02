@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { formatDistance, tripStatusLabel, useNavigationModule } from "@/features/navigation";
 import type { StoredTrip } from "@/features/navigation";
+import { config } from "@/core/config/env";
 import { Notice, Screen } from "@/shared/ui/Screen";
 import { spacing, useTheme } from "@/shared/ui/theme";
 
@@ -39,7 +40,7 @@ export default function TripsScreen() {
   return (
     <Screen>
       <Stack.Screen options={{ title: t("trips.title") }} />
-      {average !== null ? <Text style={[styles.average, { color: theme.text }]}>{t("trips.average", { score: average })}</Text> : null}
+      {config.features.scoring && average !== null ? <Text style={[styles.average, { color: theme.text }]}>{t("trips.average", { score: average })}</Text> : null}
       {error ? <Notice>{error}</Notice> : null}
       {trips.length === 0 ? <Text style={[styles.empty, { color: theme.mutedText }]}>{t("trips.empty")}</Text> : null}
       <ScrollView contentContainerStyle={{ gap: spacing.sm }}>
@@ -52,7 +53,7 @@ export default function TripsScreen() {
               </Text>
               <Text style={[styles.meta, { color: theme.mutedText }]}>{tripStatusLabel(trip.status, trip.evaluation, t)}</Text>
             </View>
-            {trip.score !== null ? <Text style={[styles.score, { color: theme.primary }]}>{trip.score}</Text> : null}
+            {config.features.scoring && trip.score !== null ? <Text style={[styles.score, { color: theme.primary }]}>{trip.score}</Text> : null}
           </Pressable>
         ))}
       </ScrollView>

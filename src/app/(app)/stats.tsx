@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { formatDistance, useNavigationModule } from "@/features/navigation";
 import type { DrivingStatistics } from "@/features/navigation/application/statistics";
 import { Notice, Screen } from "@/shared/ui/Screen";
+import { config } from "@/core/config/env";
 import { spacing, useTheme } from "@/shared/ui/theme";
 
 /** Statistiques de conduite, calculées sur la base locale : disponibles hors connexion. */
@@ -43,13 +44,14 @@ export default function StatsScreen() {
           <View style={styles.grid}>
             <Card label={t("stats.trips")} value={String(stats.tripCount)} theme={theme} />
             <Card label={t("stats.distance")} value={formatDistance(stats.totalDistanceM)} theme={theme} />
-            <Card label={t("stats.averageScore")} value={stats.averageScore === null ? "–" : String(stats.averageScore)} theme={theme} />
-            <Card label={t("stats.excesses")} value={String(stats.totalExcesses)} theme={theme} />
+            {config.features.scoring ? <Card label={t("stats.averageScore")} value={stats.averageScore === null ? "–" : String(stats.averageScore)} theme={theme} /> : null}
+            {config.features.scoring ? <Card label={t("stats.excesses")} value={String(stats.totalExcesses)} theme={theme} /> : null}
           </View>
-          <Text style={[styles.note, { color: theme.mutedText }]}>
-            {stats.pendingEvaluationCount > 0 ? t("stats.pending", { count: stats.pendingEvaluationCount }) : t("stats.upToDate")}
-          </Text>
-          <Text style={[styles.note, { color: theme.mutedText }]}>{t("stats.basis", { count: stats.evaluatedCount })}</Text>
+          {config.features.scoring ? (
+            <Text style={[styles.note, { color: theme.mutedText }]}>
+              {stats.pendingEvaluationCount > 0 ? t("stats.pending", { count: stats.pendingEvaluationCount }) : t("stats.upToDate")}
+            </Text>
+          ) : null}
         </>
       ) : null}
     </Screen>

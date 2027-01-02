@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { formatDistance, NavigationMap, traceView, tripStatusLabel, useNavigationModule } from "@/features/navigation";
 import type { StoredTrip, TripPoint } from "@/features/navigation";
+import { config } from "@/core/config/env";
 import { BigButton } from "@/shared/ui/BigButton";
 import { ConfirmDialog } from "@/shared/ui/ConfirmDialog";
 import { LoadingScreen, Notice } from "@/shared/ui/Screen";
@@ -77,14 +78,14 @@ export default function TripDetailScreen() {
         <Text style={[styles.meta, { color: theme.mutedText }]}>
           {new Date(trip.startedAt).toLocaleString("fr-FR")} · {formatDistance(trip.distanceM)} · {t("trip.points", { count: points.length })}
         </Text>
-        {trip.score !== null ? <Text style={[styles.score, { color: theme.primary }]}>{t("trip.score", { score: trip.score })}</Text> : null}
-        <Text style={[styles.meta, { color: theme.text }]}>{t("trip.excesses", { count: excesses.length })}</Text>
-        {(trip.facts ?? []).map((fact, index) => (
+        {config.features.scoring && trip.score !== null ? <Text style={[styles.score, { color: theme.primary }]}>{t("trip.score", { score: trip.score })}</Text> : null}
+        {config.features.scoring ? <Text style={[styles.meta, { color: theme.text }]}>{t("trip.excesses", { count: excesses.length })}</Text> : null}
+        {config.features.scoring ? (trip.facts ?? []).map((fact, index) => (
           <Text key={index} style={[styles.fact, { color: theme.text }]}>• {fact.label}</Text>
-        ))}
+        )) : null}
         {!synced && trip.status !== "ANNULE" ? <Notice>{t("trip.notSynced")}</Notice> : null}
         {message ? <Notice tone={message.tone}>{message.text}</Notice> : null}
-        {synced && trip.serverTripId ? (
+        {config.features.scoring && synced && trip.serverTripId ? (
           <BigButton variant="secondary" label={t("trip.downloadFacts")} onPress={() => void downloadFacts()} />
         ) : null}
         <BigButton variant="secondary" label={t("trip.delete")} onPress={() => setConfirmDelete(true)} />

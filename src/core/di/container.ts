@@ -9,6 +9,7 @@ import { createGraphQLProfileRepository } from "@/features/identity/infrastructu
 import { secureSessionStore } from "@/features/identity/infrastructure/storage/secure-session-store";
 import { createNavigationModule, NavigationModule } from "@/features/navigation";
 import { createExpoPositionSource } from "@/features/navigation/infrastructure/device/expo-position-source";
+import { createNetInfoConnectivity } from "@/features/navigation/infrastructure/device/netinfo-connectivity";
 import { createLazyTripStore } from "@/features/navigation/infrastructure/lazy-trip-store";
 import { createLazy } from "@/features/navigation/infrastructure/lazy";
 import { createSqliteLocalCache } from "@/features/navigation/infrastructure/sqlite/sqlite-local-cache";
@@ -68,6 +69,8 @@ export function bootstrap(): AppContainer {
     api: createGraphQLTripsApi(gql),
     destinationRepository: createGraphQLDestinationRepository(gql),
     speedLimits: createRestSpeedLimitSource(navigationHttp),
+    connectivity: createNetInfoConnectivity(),
+    scoring: config.features.scoring,
   });
 
   container = { identity, navigation };

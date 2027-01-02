@@ -22,12 +22,13 @@ interface CoordinatorDeps {
   readonly destinations: Destinations;
   readonly changes: ChangeNotifier;
   readonly clock: () => number;
+  readonly scoring: boolean;
 }
 
 const PENDING: ReadonlySet<string> = new Set(["A_ENVOYER", "ENVOI", "EN_COURS"]);
 
 export function createSyncCoordinator(deps: CoordinatorDeps): SyncCoordinator {
-  const { store, api, cache, trips, destinations, changes, clock } = deps;
+  const { store, api, cache, trips, destinations, changes, clock, scoring } = deps;
 
   return {
     async syncAll() {
@@ -35,6 +36,7 @@ export function createSyncCoordinator(deps: CoordinatorDeps): SyncCoordinator {
       await trips.syncPending(clock());
 
       const evaluate = async (localId: string, serverTripId: string) => {
+        if (!scoring) return;
         const evaluation = await api.getEvaluation(serverTripId);
         if (!evaluation.ok) return;
         await store.updateTrip(localId, {

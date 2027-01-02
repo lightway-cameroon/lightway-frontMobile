@@ -6,6 +6,11 @@ export const config = {
   navigationUrl: process.env.EXPO_PUBLIC_NAVIGATION_URL ?? "http://localhost:8083",
   /** Phase de réalisation activée (cahier, §3.3 et tableau des cas). */
   phase: Number(process.env.EXPO_PUBLIC_PHASE ?? 1) as 1 | 2 | 3,
+  /**
+   * Fonctionnalités. Le score est calculé par le serveur et affiché comme auparavant.
+   * Le calcul local et sa transmission au serveur feront l'objet d'une décision ultérieure.
+   */
+  features: { scoring: true },
   /** Version du texte de consentement affiché à l'utilisateur. */
   consentTextVersion: "2026-11-01",
 } as const;

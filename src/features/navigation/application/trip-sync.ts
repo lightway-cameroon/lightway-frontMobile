@@ -24,7 +24,7 @@ export function backoffMs(attempts: number): number {
  * après le dernier seq accepté, fin du trajet, puis évaluation. En cas d'échec, le
  * trajet repasse en A_ENVOYER et sera réessayé avec un délai croissant.
  */
-export function createTripSync(store: TripStore, api: TripsApi, clock: () => number = Date.now): TripSync {
+export function createTripSync(store: TripStore, api: TripsApi, clock: () => number = Date.now, scoring = true): TripSync {
   const fail = async (trip: StoredTrip, error: AppError) => {
     const attempts = trip.attempts + 1;
     await store.updateTrip(trip.id, {
@@ -67,6 +67,10 @@ export function createTripSync(store: TripStore, api: TripsApi, clock: () => num
     if (trip.endedAt !== null) {
       const ended = await api.endTrip(serverId, trip.endedAt);
       if (!ended.ok) return fail(trip, ended.error);
+      if (!scoring) {
+        await store.updateTrip(trip.id, { status: "SYNCHRONISE", lastError: null, attempts: 0 });
+        return;
+      }
       const evaluated = await api.getEvaluation(serverId);
       if (!evaluated.ok) return fail(trip, evaluated.error);
       await store.updateTrip(trip.id, {

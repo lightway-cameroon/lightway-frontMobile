@@ -1,4 +1,5 @@
 import type { GeoPoint } from "../domain/entities/geo";
+import type { Connectivity } from "../domain/ports/connectivity";
 import type { DestinationRepository } from "../domain/ports/destination-repository";
 import type { LocalCache } from "../domain/ports/local-cache";
 import type { PlaceCatalog } from "../domain/ports/place-catalog";
@@ -34,6 +35,10 @@ export interface NavigationModuleDeps {
   readonly destinationRepository: DestinationRepository;
   /** Limites de vitesse : serveur. */
   readonly speedLimits: SpeedLimitSource;
+  /** Détection de la connexion : une synchronisation part au retour du réseau. */
+  readonly connectivity: Connectivity;
+  /** Le score est-il demandé au serveur ? (en pause actuellement) */
+  readonly scoring: boolean;
   readonly clock?: () => number;
 }
 
@@ -53,7 +58,7 @@ export interface NavigationModule {
 export function createNavigationModule(deps: NavigationModuleDeps): NavigationModule {
   const clock = deps.clock ?? Date.now;
   const recorder = createTripRecorder(deps.store);
-  const trips = createTripSync(deps.store, deps.api, clock);
+  const trips = createTripSync(deps.store, deps.api, clock, deps.scoring);
   const changes = createChangeNotifier();
   const destinations = createDestinations(deps.cache, deps.destinationRepository);
   const visits = createPlaceVisits(deps.cache, clock);
@@ -65,6 +70,11 @@ export function createNavigationModule(deps: NavigationModuleDeps): NavigationMo
     destinations,
     changes,
     clock,
+    scoring: deps.scoring,
+  });
+  // Retour du réseau : on envoie ce qui attend et on rafraîchit la base locale.
+  deps.connectivity.subscribe((online) => {
+    if (online) void coordinator.syncAll();
   });
   const controller = createNavigationController({
     places: deps.places,
