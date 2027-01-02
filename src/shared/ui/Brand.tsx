@@ -1,35 +1,25 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { ComponentProps } from "react";
-import { StyleSheet, Text, View } from "react-native";
-import Svg, { Circle, Path, Rect } from "react-native-svg";
-import { spacing, useTheme } from "./theme";
+import { Image, StyleSheet, View } from "react-native";
+import Svg, { Path, Rect } from "react-native-svg";
+import { useTheme } from "./theme";
 
 export type IconName = ComponentProps<typeof Ionicons>["name"];
 
 /** Nom affiché dans l'application. */
-export const APP_NAME = "LightWay Cameroun";
+export const APP_NAME = "LightWay Cameroon";
 
-/** Repère de l'application : épingle avec un tracé de route. */
-export function PinMark({ size = 96 }: { size?: number }) {
-  const theme = useTheme();
-  return (
-    <Svg width={size} height={size} viewBox="0 0 100 100">
-      <Path d="M14 74 Q50 98 88 74" stroke={theme.primary} strokeWidth={9} fill="none" strokeLinecap="round" />
-      <Path
-        d="M50 4 C32 4 19 17 19 35 C19 56 50 82 50 82 C50 82 81 56 81 35 C81 17 68 4 50 4 Z"
-        fill={theme.primary}
-      />
-      <Circle cx="50" cy="35" r="11" fill={theme.background} />
-    </Svg>
-  );
-}
-
-export function AppLogo({ size = 110 }: { size?: number }) {
-  const theme = useTheme();
+/** Logo officiel LightWay Cameroon (image transparente), proportions conservées. */
+const LOGO_RATIO = 342 / 385;
+export function AppLogo({ size = 120 }: { size?: number }) {
   return (
     <View style={styles.logo}>
-      <PinMark size={size} />
-      <Text style={[styles.logoName, { color: theme.primary, fontSize: size * 0.3 }]}>{APP_NAME}</Text>
+      <Image
+        source={require("../../../assets/images/logo.png")}
+        accessibilityLabel={APP_NAME}
+        resizeMode="contain"
+        style={{ width: size, height: size * LOGO_RATIO }}
+      />
     </View>
   );
 }
@@ -78,8 +68,7 @@ export function CityRoad() {
 }
 
 const styles = StyleSheet.create({
-  logo: { alignItems: "center", gap: spacing.sm },
-  logoName: { fontWeight: "800", letterSpacing: 0.5 },
+  logo: { alignItems: "center" },
   hero: {
     alignSelf: "center",
     width: 96,

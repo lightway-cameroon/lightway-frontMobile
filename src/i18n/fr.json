@@ -38,7 +38,7 @@
       "title": "Créer un compte",
       "name": "Nom",
       "submit": "Confirmer",
-      "subtitle": "Rejoignez DangwaExpress dès maintenant !"
+      "subtitle": "Rejoignez LightWay Cameroon dès maintenant !"
     },
     "forgot": {
       "title": "Mot de passe oublié ?",
@@ -64,7 +64,7 @@
     "name": "Nom"
   },
   "home": {
-    "title": "DangwaExpress",
+    "title": "LightWay Cameroon",
     "map": "Carte : bientôt disponible",
     "settings": "Paramètres"
   },
