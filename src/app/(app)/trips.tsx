@@ -11,22 +11,27 @@ import { spacing, useTheme } from "@/shared/ui/theme";
 export default function TripsScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
-  const { history } = useNavigationModule();
+  const { history, changes } = useNavigationModule();
   const [trips, setTrips] = useState<StoredTrip[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      void history.list().then((result) => {
-        if (!active) return;
-        if (result.ok) setTrips(result.value);
-        else setError(t(`errors.${result.error.code}`));
-      });
+      const load = () => {
+        void history.list().then((result) => {
+          if (!active) return;
+          if (result.ok) setTrips(result.value);
+          else setError(t(`errors.${result.error.code}`));
+        });
+      };
+      load();
+      const unsubscribe = changes.subscribe(load);
       return () => {
         active = false;
+        unsubscribe();
       };
-    }, [history, t]),
+    }, [history, changes, t]),
   );
 
   const average = history.averageScore(trips);

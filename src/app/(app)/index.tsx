@@ -13,13 +13,13 @@ export default function HomeScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { state, actions } = useNavigation();
-  const { sync } = useNavigationModule();
+  const { coordinator } = useNavigationModule();
   const view = useMemo(() => viewFromState(state), [state]);
 
   useEffect(() => {
     void actions.locate();
-    void sync.syncPending();
-  }, [actions, sync]);
+    void coordinator.syncAll();
+  }, [actions, coordinator]);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.background }]}>

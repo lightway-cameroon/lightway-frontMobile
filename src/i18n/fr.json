@@ -76,7 +76,8 @@
     "logoutMessage": "Voulez-vous vraiment vous déconnecter de votre compte ?",
     "logoutConfirm": "Oui, me déconnecter",
     "trips": "Mes trajets",
-    "destinations": "Mes destinations"
+    "destinations": "Mes destinations",
+    "stats": "Mes statistiques"
   },
   "profile": {
     "title": "Profil",
@@ -166,5 +167,18 @@
     "save": "Enregistrer la destination",
     "saved": "Destination enregistrée.",
     "delete": "Supprimer"
+  },
+  "search": {
+    "recent": "Destinations récentes"
+  },
+  "stats": {
+    "title": "Mes statistiques",
+    "trips": "Trajets",
+    "distance": "Distance totale",
+    "averageScore": "Score moyen",
+    "excesses": "Excès de vitesse",
+    "pending": "{{count}} trajet(s) en attente d'évaluation",
+    "upToDate": "Toutes les évaluations sont à jour.",
+    "basis": "Calculé sur {{count}} trajet(s) évalué(s), à partir des données locales."
   }
 }

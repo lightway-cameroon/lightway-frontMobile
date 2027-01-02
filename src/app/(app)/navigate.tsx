@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BottomSheet, describeStep, formatDistance, formatDuration, ManeuverCard, NAV, NavigationMap, useNavigation, viewFromState } from "@/features/navigation";
-import { EXCESS_MARGIN_KMH } from "@/features/navigation/domain/services/trip-analysis";
+import { EXCESS_MARGIN_KMH } from "@/features/navigation/presentation/ui/navigation-style";
 import { OFF_ROUTE_THRESHOLD_M } from "@/features/navigation/domain/services/navigation-progress";
 import { ConfirmDialog } from "@/shared/ui/ConfirmDialog";
 import { spacing } from "@/shared/ui/theme";

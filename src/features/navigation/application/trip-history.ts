@@ -1,8 +1,8 @@
 import type { AppError, Result } from "@/shared/domain/result";
-import { ok, err } from "@/shared/domain/result";
-import type { StoredTrip, TripPoint } from "../domain/entities/trip";
+import { ok } from "@/shared/domain/result";
+import type { StoredTrip, TripPoint, TripStatus } from "../domain/entities/trip";
+import type { ServerTrip, TripsApi } from "../domain/ports/trips-api";
 import type { TripStore } from "../domain/ports/trip-store";
-import type { TripsApi } from "../domain/ports/trips-api";
 
 export interface TripDetail {
   readonly trip: StoredTrip;
@@ -10,15 +10,43 @@ export interface TripDetail {
 }
 
 export interface TripHistory {
+  /** Trajets lus dans la base locale : disponibles hors connexion. */
   list(): Promise<Result<StoredTrip[], AppError>>;
   detail(id: string): Promise<Result<TripDetail | null, AppError>>;
-  /** Supprime le trajet du téléphone. Un trajet non synchronisé est perdu : l'appelant doit confirmer. */
   remove(id: string): Promise<Result<void, AppError>>;
-  /** Télécharge les faits (excès, changements de limite) d'un trajet synchronisé. */
-  downloadFacts(id: string): Promise<Result<void, AppError>>;
-  /** Moyenne des scores évalués, ou null s'il n'y en a pas. */
+  /** Met à jour le score et les faits depuis le serveur, puis la base locale. */
+  refreshEvaluation(id: string): Promise<Result<void, AppError>>;
   averageScore(trips: readonly StoredTrip[]): number | null;
 }
+
+/** Statut d'un trajet côté serveur, traduit en statut d'affichage. */
+export const fromServerStatus = (status: ServerTrip["status"]): TripStatus => {
+  if (status === "EN_COURS") return "EN_COURS";
+  if (status === "ANNULE") return "ANNULE";
+  return "SYNCHRONISE";
+};
+
+/** Trajet d'affichage construit à partir d'un trajet connu seulement du serveur. */
+export const fromServerTrip = (trip: ServerTrip): StoredTrip => ({
+  id: trip.tripId,
+  startedAt: trip.startedAt,
+  endedAt: trip.endedAt,
+  status: fromServerStatus(trip.status),
+  destinationId: null,
+  destinationName: "Trajet",
+  destination: { latitude: 0, longitude: 0 },
+  plannedLengthM: trip.distanceM,
+  distanceM: trip.distanceM,
+  serverTripId: trip.tripId,
+  sentUpToSeq: trip.pointCount,
+  score: null,
+  evaluation: null,
+  excessCount: 0,
+  facts: null,
+  attempts: 0,
+  nextAttemptAt: 0,
+  lastError: null,
+});
 
 export function createTripHistory(store: TripStore, api: TripsApi): TripHistory {
   return {
@@ -32,22 +60,31 @@ export function createTripHistory(store: TripStore, api: TripsApi): TripHistory 
       const trip = await store.getTrip(id);
       if (!trip.ok) return trip;
       if (trip.value === null) return ok(null);
-      const points = await store.listPoints(id);
-      if (!points.ok) return points;
-      return ok({ trip: trip.value, points: points.value });
+      const local = await store.listPoints(id);
+      let points: TripPoint[] = local.ok ? local.value : [];
+      // Trajet venu du serveur seulement : ses points sont demandés une fois au serveur.
+      if (points.length === 0 && trip.value.serverTripId) {
+        const remote = await api.myPoints(trip.value.serverTripId);
+        if (remote.ok) points = remote.value;
+      }
+      return ok({ trip: trip.value, points });
     },
 
     async remove(id) {
       return store.deleteTrip(id);
     },
 
-    async downloadFacts(id) {
+    async refreshEvaluation(id) {
       const trip = await store.getTrip(id);
-      if (!trip.ok || trip.value === null) return err({ code: "NOT_FOUND" });
-      if (trip.value.serverTripId === null) return err({ code: "NOT_FOUND" });
+      if (!trip.ok || trip.value === null || trip.value.serverTripId === null) return ok(undefined);
       const evaluation = await api.getEvaluation(trip.value.serverTripId);
       if (!evaluation.ok) return evaluation;
-      return store.updateTrip(id, { facts: evaluation.value.facts });
+      return store.updateTrip(id, {
+        score: evaluation.value.score,
+        evaluation: evaluation.value.evaluation,
+        excessCount: evaluation.value.excessCount,
+        facts: evaluation.value.facts,
+      });
     },
 
     averageScore(trips) {

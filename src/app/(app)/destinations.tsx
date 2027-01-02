@@ -11,7 +11,7 @@ import { spacing, useTheme } from "@/shared/ui/theme";
 export default function DestinationsScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
-  const { destinations } = useNavigationModule();
+  const { destinations, changes } = useNavigationModule();
   const { actions } = useNavigation();
   const [items, setItems] = useState<SavedDestination[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -23,15 +23,20 @@ export default function DestinationsScreen() {
 
   useEffect(() => {
     let active = true;
-    void destinations.list().then((result) => {
-      if (active) applyList(result);
-    });
+    const load = () => {
+      void destinations.list().then((result) => {
+        if (active) applyList(result);
+      });
+    };
+    load();
+    const unsubscribe = changes.subscribe(load);
     return () => {
       active = false;
+      unsubscribe();
     };
-    // Chargement initial uniquement.
+    // Chargement initial et à chaque synchronisation.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [destinations, changes]);
 
   async function go(item: SavedDestination) {
     const result = await actions.preview({ id: item.id, name: item.name, address: item.address, position: item.position });

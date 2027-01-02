@@ -29,6 +29,7 @@ export default function SettingsScreen() {
         <View style={{ gap: spacing.sm }}>
           <MenuRow icon="person-outline" label={t("settings.profile")} onPress={() => router.push("/settings/profile")} />
           <MenuRow icon="shield-checkmark-outline" label={t("settings.consents")} onPress={() => router.push("/settings/consents")} />
+        <MenuRow icon="stats-chart-outline" label={t("settings.stats")} onPress={() => router.push("/stats")} />
         <MenuRow icon="bicycle-outline" label={t("settings.trips")} onPress={() => router.push("/trips")} />
         <MenuRow icon="bookmark-outline" label={t("settings.destinations")} onPress={() => router.push("/destinations")} />
         </View>

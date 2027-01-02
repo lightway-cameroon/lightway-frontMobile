@@ -9,11 +9,11 @@ import type { Route } from "../domain/entities/route";
 import type { PlaceCatalog } from "../domain/ports/place-catalog";
 import type { PositionSource } from "../domain/ports/position-source";
 import type { RoadNetworkSource } from "../domain/ports/road-network-source";
+import type { SpeedLimitSource } from "../domain/ports/speed-limit-source";
 import { bearingDeg, distanceM } from "../domain/services/geo";
 import { computeProgress } from "../domain/services/navigation-progress";
 import { planRoute } from "../domain/services/route-planner";
 import { pointAtDistance } from "../domain/services/route-replay";
-import { speedLimitAt } from "../domain/services/speed-limit";
 import type { TripRecorder } from "./trip-recorder";
 import { newTripId } from "./ids";
 
@@ -67,13 +67,21 @@ export interface ControllerDeps {
   readonly positions: PositionSource;
   readonly fallbackOrigin: GeoPoint;
   readonly recorder: TripRecorder;
+  /** Limite de vitesse calculée par le serveur (jamais calculée localement). */
+  readonly speedLimits: SpeedLimitSource;
+  /** Appelé quand le conducteur choisit une destination (lieux récents). */
+  readonly onDestinationChosen?: (place: Place) => void;
   /** Appelé à la fin d'un trajet : l'envoi se fait en arrière-plan. */
   readonly onTripFinished: (tripId: string) => void;
   readonly clock: () => number;
 }
 
 export function createNavigationController(deps: ControllerDeps): NavigationController {
-  const { places, network, positions, fallbackOrigin, recorder, onTripFinished, clock } = deps;
+  const { places, network, positions, fallbackOrigin, recorder, speedLimits, onTripFinished, onDestinationChosen, clock } = deps;
+  // Intervalle minimal entre deux demandes de limite : 50 m ou 20 s.
+  const LIMIT_MIN_DISTANCE_M = 50;
+  const LIMIT_MIN_INTERVAL_MS = 20_000;
+  let lastLimitLookup: { point: GeoPoint; at: number } | null = null;
   let state: NavigationState = { status: "idle", position: null };
   const listeners = new Set<() => void>();
   let routeCounter = 0;
@@ -108,6 +116,18 @@ export function createNavigationController(deps: ControllerDeps): NavigationCont
     return loaded;
   };
 
+  /** Demande la limite au serveur, au plus toutes les 20 s ou tous les 50 m. */
+  const refreshLimit = (fix: PositionFix) => {
+    const movedM = lastLimitLookup ? distanceM(lastLimitLookup.point, fix.point) : Infinity;
+    const elapsedMs = lastLimitLookup ? fix.timestamp - lastLimitLookup.at : Infinity;
+    if (movedM < LIMIT_MIN_DISTANCE_M && elapsedMs < LIMIT_MIN_INTERVAL_MS) return;
+    lastLimitLookup = { point: fix.point, at: fix.timestamp };
+    const routeId = state.status === "navigating" ? state.routeId : -1;
+    void speedLimits.limitAt(fix.point, fix.headingDeg).then((limitKmh) => {
+      if (state.status === "navigating" && state.routeId === routeId) setState({ ...state, limitKmh });
+    });
+  };
+
   /** Traite une mesure : avancée, enregistrement, vitesse et limite. */
   const handleFix = async (fix: PositionFix) => {
     if (state.status !== "navigating") return;
@@ -117,7 +137,7 @@ export function createNavigationController(deps: ControllerDeps): NavigationCont
     // La navigation a pu être arrêtée pendant l'écriture : on ne touche plus à l'état.
     if (state.status !== "navigating" || state.routeId !== routeId) return;
     previousFix = fix;
-    const limitKmh = cachedNetwork ? speedLimitAt(cachedNetwork, fix.point) : null;
+    refreshLimit(fix);
     setState({
       status: "navigating",
       routeId,
@@ -127,7 +147,7 @@ export function createNavigationController(deps: ControllerDeps): NavigationCont
       fix,
       progress,
       speedKmh,
-      limitKmh,
+      limitKmh: state.limitKmh,
       pointCount: recorder.pointCount(),
     });
   };
@@ -168,6 +188,7 @@ export function createNavigationController(deps: ControllerDeps): NavigationCont
       }
       routeCounter += 1;
       setState({ status: "preview", routeId: routeCounter, route, origin, originIsFallback: !current.ok });
+      onDestinationChosen?.(place);
       return ok(undefined);
     },
 
@@ -206,9 +227,11 @@ export function createNavigationController(deps: ControllerDeps): NavigationCont
         fix: first,
         progress: computeProgress(route, origin),
         speedKmh: 0,
-        limitKmh: cachedNetwork ? speedLimitAt(cachedNetwork, origin) : null,
+        limitKmh: null,
         pointCount: 0,
       });
+      lastLimitLookup = null;
+      refreshLimit(first);
       await handleFix(first);
 
       if (mode === "simulated") {

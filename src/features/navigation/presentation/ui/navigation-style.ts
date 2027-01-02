@@ -3,6 +3,9 @@
  * sombre, feuille blanche. La charte de l'application (orange) reste utilisée pour les
  * écrans hors navigation.
  */
+/** Marge d'affichage au-dessus de la limite avant d'alerter le conducteur (km/h). Le score reste calculé par le serveur. */
+export const EXCESS_MARGIN_KMH = 5;
+
 export const NAV = {
   route: "#1A73E8",
   traveled: "#9AA0A6",

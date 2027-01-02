@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, Text } from "react-native";
 import type { Place } from "@/features/navigation";
-import { useNavigation } from "@/features/navigation";
+import { useNavigation, useNavigationModule } from "@/features/navigation";
+import type { PlaceVisit } from "@/features/navigation/domain/ports/local-cache";
 import { Notice, Screen } from "@/shared/ui/Screen";
 import { FormField } from "@/shared/ui/FormField";
 import { spacing, useTheme } from "@/shared/ui/theme";
@@ -13,7 +14,19 @@ export default function SearchScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
   const { actions } = useNavigation();
+  const { visits } = useNavigationModule();
   const [query, setQuery] = useState("");
+  const [recent, setRecent] = useState<PlaceVisit[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    void visits.recent(8).then((result) => {
+      if (active && result.ok) setRecent(result.value);
+    });
+    return () => {
+      active = false;
+    };
+  }, [visits]);
   const [results, setResults] = useState<Place[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [choosing, setChoosing] = useState<string | null>(null);
@@ -44,6 +57,7 @@ export default function SearchScreen() {
   }
 
   const hint = query.trim().length < 3 ? t("navigation.searchHint") : null;
+  const showRecent = query.trim().length < 3 && recent.length > 0;
 
   return (
     <Screen>
@@ -60,7 +74,8 @@ export default function SearchScreen() {
       {error ? <Notice>{error}</Notice> : null}
 
       <ScrollView contentContainerStyle={{ gap: spacing.sm }} keyboardShouldPersistTaps="handled">
-        {results.map((place) => (
+        {showRecent ? <Text style={[styles.hint, { color: theme.mutedText }]}>{t("search.recent")}</Text> : null}
+        {(showRecent ? recent.map((v) => v.place) : results).map((place) => (
           <Pressable
             key={place.id}
             accessibilityRole="button"

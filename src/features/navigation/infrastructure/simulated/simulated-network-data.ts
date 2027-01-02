@@ -4,7 +4,6 @@
 import { distanceM } from "../../domain/services/geo";
 import type { GeoPoint } from "../../domain/entities/geo";
 import type { RoadNetwork, RoadEdge } from "../../domain/entities/road-network";
-import type { Place } from "../../domain/entities/place";
 
 /** Centre de la grille simulée, et position de repli si le GPS est indisponible. */
 export const SIMULATED_CENTER: GeoPoint = { latitude: 3.87, longitude: 11.52 };
@@ -63,18 +62,3 @@ export function buildSimulatedRoadNetwork(): RoadNetwork {
   return { nodes, edges };
 }
 
-/** Lieux simulés de Yaoundé (coordonnées approximatives, à remplacer par les vraies données). */
-export const SIMULATED_PLACES: readonly Place[] = [
-  { id: "p1", name: "Hôpital Central de Yaoundé", address: "Centre-ville", position: { latitude: 3.8745, longitude: 11.5135 } },
-  { id: "p2", name: "Marché Mokolo", address: "Centre-ville", position: { latitude: 3.8805, longitude: 11.518 } },
-  { id: "p3", name: "Université de Yaoundé I", address: "Ngoa-Ekélé", position: { latitude: 3.864, longitude: 11.518 } },
-  { id: "p4", name: "Carrefour Warda", address: "Centre-ville", position: { latitude: 3.872, longitude: 11.524 } },
-  { id: "p5", name: "Hôtel de ville", address: "Centre-ville", position: { latitude: 3.8685, longitude: 11.5215 } },
-  { id: "p6", name: "Poste centrale", address: "Centre-ville", position: { latitude: 3.871, longitude: 11.526 } },
-  { id: "p7", name: "Marché central", address: "Centre-ville", position: { latitude: 3.876, longitude: 11.52 } },
-  { id: "p8", name: "Pharmacie du Centre", address: "Centre-ville", position: { latitude: 3.873, longitude: 11.521 } },
-  { id: "p9", name: "Lycée Leclerc", address: "Centre-ville", position: { latitude: 3.866, longitude: 11.514 } },
-  { id: "p10", name: "Gare routière Mvan", address: "Mvan", position: { latitude: 3.858, longitude: 11.509 } },
-  { id: "p11", name: "Station-service Bastos", address: "Bastos", position: { latitude: 3.879, longitude: 11.529 } },
-  { id: "p12", name: "Mvog-Ada", address: "Mvog-Ada", position: { latitude: 3.863, longitude: 11.529 } },
-];

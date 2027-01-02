@@ -1,14 +1,12 @@
 import * as SQLite from "expo-sqlite";
 import { err, ok } from "@/shared/domain/result";
 import type { AppError, Result } from "@/shared/domain/result";
-import type { SavedDestination } from "../../domain/entities/saved-destination";
 import type { StoredTrip, TripPoint } from "../../domain/entities/trip";
 import type { TripStore } from "../../domain/ports/trip-store";
 
 const SCHEMA = `
   CREATE TABLE IF NOT EXISTS trips (id TEXT PRIMARY KEY NOT NULL, started_at TEXT NOT NULL, data TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS trip_points (trip_id TEXT NOT NULL, seq INTEGER NOT NULL, data TEXT NOT NULL, PRIMARY KEY (trip_id, seq));
-  CREATE TABLE IF NOT EXISTS destinations (id TEXT PRIMARY KEY NOT NULL, data TEXT NOT NULL);
 `;
 
 const failure = (): AppError => ({ code: "UNKNOWN" });
@@ -66,15 +64,6 @@ export async function createSqliteTripStore(): Promise<TripStore> {
     },
     async listPoints(tripId) {
       return all<TripPoint>("SELECT data FROM trip_points WHERE trip_id = ? ORDER BY seq ASC", [tripId]);
-    },
-    async saveDestination(destination: SavedDestination) {
-      return run("INSERT OR REPLACE INTO destinations (id, data) VALUES (?, ?)", [destination.id, JSON.stringify(destination)]);
-    },
-    async listDestinations() {
-      return all<SavedDestination>("SELECT data FROM destinations");
-    },
-    async deleteDestination(id) {
-      return run("DELETE FROM destinations WHERE id = ?", [id]);
     },
   };
   return store;

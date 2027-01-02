@@ -49,7 +49,7 @@ export default function TripDetailScreen() {
   if (trip === null) return <Redirect href="/trips" />;
 
   async function downloadFacts() {
-    const result = await history.downloadFacts(id);
+    const result = await history.refreshEvaluation(id);
     if (result.ok) {
       setMessage({ tone: "success", text: t("trip.factsDownloaded") });
       await reload();

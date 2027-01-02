@@ -1,6 +1,5 @@
 import { ok } from "@/shared/domain/result";
 import type { AppError, Result } from "@/shared/domain/result";
-import type { SavedDestination } from "../../domain/entities/saved-destination";
 import type { StoredTrip, TripPoint } from "../../domain/entities/trip";
 import type { TripStore } from "../../domain/ports/trip-store";
 
@@ -8,7 +7,6 @@ import type { TripStore } from "../../domain/ports/trip-store";
 export function createMemoryTripStore(): TripStore {
   const trips = new Map<string, StoredTrip>();
   const points = new Map<string, Map<number, TripPoint>>();
-  const destinations = new Map<string, SavedDestination>();
 
   return {
     async saveTrip(trip) {
@@ -41,17 +39,6 @@ export function createMemoryTripStore(): TripStore {
       const byTrip = points.get(tripId);
       const list = byTrip ? [...byTrip.values()].sort((a, b) => a.seq - b.seq) : [];
       return ok(list) as Result<TripPoint[], AppError>;
-    },
-    async saveDestination(destination) {
-      destinations.set(destination.id, destination);
-      return ok(undefined) as Result<void, AppError>;
-    },
-    async listDestinations() {
-      return ok([...destinations.values()]) as Result<SavedDestination[], AppError>;
-    },
-    async deleteDestination(id) {
-      destinations.delete(id);
-      return ok(undefined) as Result<void, AppError>;
     },
   };
 }
